@@ -4,7 +4,7 @@ import procesadorImagenes as pImg
 
 import keras
 from keras.models import Sequential
-from keras.layers import InputLayer, Input, Conv2D, MaxPool2D, Reshape, Dense, Flatten, Dropout
+from keras.layers import InputLayer, Conv2D, MaxPool2D, Reshape, Dense, Flatten, Dropout
 
 
 # Main()
