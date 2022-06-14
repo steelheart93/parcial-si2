@@ -19,11 +19,41 @@ def recortar(imagen, figura):
         alto = 128
         miModeloCNN = Prediccion("models/modeloA.h5", ancho, alto)
 
-        # new_img=cv2.imread("dataset/test/5/5_4.jpg")
         claseResultado = miModeloCNN.predecir(new_img)
         print("La imagen cargada es ", clases[claseResultado])
     else:
         print("La imagen a recortar es muy pequeña.")
+
+
+def sumarCartas(imagen, figuras):
+    img = imagen.copy()
+
+    suma = 0
+    if len(figuras) == 4:
+        # Se deben eliminar las cartas repetidas.
+        figuras = figuras[1:-1]  # Elimino la primera y la última.
+
+        x0, y0, w0, h0 = cv2.boundingRect(figuras[0])
+        x1, y1, w1, h1 = cv2.boundingRect(figuras[1])
+
+        img0 = img[y0:y0+h0, x0:x0+w0]
+        img1 = img[y1:y1+h1, x1:x1+w1]
+
+        # Hago las predicciones con los recortes
+        cartas = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]
+
+        ancho = alto = 128
+        miModeloCNN = Prediccion("models/modeloA.h5", ancho, alto)
+
+        index0 = miModeloCNN.predecir(img0)
+        index1 = miModeloCNN.predecir(img1)
+
+        suma = cartas[index0] + cartas[index1]
+        print(f'Cartas: {cartas[index0]} & {cartas[index1]}')
+    else:
+        print(f"La cantidad de figuras no váida: {len(figuras)}")
+
+    return suma
 
 
 def calcularAreas(figuras):
@@ -33,9 +63,11 @@ def calcularAreas(figuras):
     return areas
 
 
-def capturarImagen(cam):
-    cont = 0
-    auto = 50
+def capturarImagen(cam, auto=0):
+    suma = 0
+    acumulado = 0
+
+    autoCont = 0
     video = cv2.VideoCapture(cam)
 
     while True:
@@ -54,9 +86,6 @@ def capturarImagen(cam):
         kernel = np.ones((size, size), np.uint8)
         dilated = cv2.dilate(edged, kernel)
 
-        # Mostrar imagen.
-        # cv2.imshow("Bordeada y Dilatada", dilated)
-
         # Detección de las figuras o contornos.
         contours, _ = cv2.findContours(
             dilated, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
@@ -65,30 +94,41 @@ def capturarImagen(cam):
         areaMin = 2500
         areas = calcularAreas(contours)
 
-        i = 0  # Recorrer contornos.
+        # Mostrar info
+        mensaje = "La suma es " + str(suma)
+        cv2.putText(imagen, mensaje, (10, 50),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 1, cv2.LINE_AA)
+
+        mensaje = "Acumulado " + str(acumulado)
+        cv2.putText(imagen, mensaje, (10, 100),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 1, cv2.LINE_AA)
+
+        i = 0
+        figuras = []
         for figura in contours:
             if areas[i] >= areaMin:
-                # Coordenadas vértices.
+                # Busco figuras con 4 vertices, cartas.
                 vertices = cv2.approxPolyDP(
                     figura, 0.05*cv2.arcLength(figura, True), True)
 
-                if len(vertices) == 4:
-                    # mensaje = "Tiene 4 vertices."
-                    # cv2.putText(imagen, mensaje, (10, 70), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2, cv2.LINE_AA)
-
-                    # Dibujar contorno cuadrado o rectangular.
+                # Las figuras se duplican por eso el 4.
+                if len(vertices) == 4 and len(figuras) < 4:
                     cv2.drawContours(imagen, [figura], 0, (0, 0, 255), 2)
-
-                    # Capturar tecla "0"
-                    k = cv2.waitKey(5) & 0xFF
-                    if k == 112:
-                        recortar(imagen, figura)
-                    if auto > 0:
-                        cont += 1
-                        if(cont >= auto):
-                            recortar(imagen, figura)
-                            cont = 0
+                    figuras.append(figura)
             i = i+1
+
+        # Capturar tecla "p"
+        k = cv2.waitKey(5) & 0xFF
+
+        if k == 112:
+            suma = sumarCartas(imagen, figuras)
+            acumulado += suma
+        if auto > 0:
+            autoCont += 1
+            if(autoCont >= auto):
+                suma = sumarCartas(imagen, figuras)
+                acumulado += suma
+                autoCont = 0
 
         cv2.imshow("Imagen Procesada", imagen)
 
