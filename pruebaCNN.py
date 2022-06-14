@@ -3,30 +3,12 @@ import cv2
 import numpy as np
 
 
-def recortar(imagen, figura):
+def sumarCartas(imagen, figuras, modelo):
     img = imagen.copy()
-    x, y, w, h = cv2.boundingRect(figura)
+    cartas = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]
 
-    # Verifico que el contorno no sea muy pequeño.
-    if w > 128 and h > 128:
-        # Creo una nueva imagen apartir de la copia
-        new_img = img[y:y+h, x:x+w]
-
-        # Hago la predicción con la imagen recortada
-        clases = ["numero 1", "numero 2", "numero 3", "numero 4",
-                  "numero 5", "numero 6", "numero 7", "carta 10", "carta 11", "carta 12"]
-        ancho = 128
-        alto = 128
-        miModeloCNN = Prediccion("models/modeloA.h5", ancho, alto)
-
-        claseResultado = miModeloCNN.predecir(new_img)
-        print("La imagen cargada es ", clases[claseResultado])
-    else:
-        print("La imagen a recortar es muy pequeña.")
-
-
-def sumarCartas(imagen, figuras):
-    img = imagen.copy()
+    ancho = alto = 128
+    miModeloCNN = Prediccion(f"models/{modelo}.h5", ancho, alto)
 
     suma = 0
     if len(figuras) == 4:
@@ -40,18 +22,20 @@ def sumarCartas(imagen, figuras):
         img1 = img[y1:y1+h1, x1:x1+w1]
 
         # Hago las predicciones con los recortes
-        cartas = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]
-
-        ancho = alto = 128
-        miModeloCNN = Prediccion("models/modeloA.h5", ancho, alto)
-
         index0 = miModeloCNN.predecir(img0)
         index1 = miModeloCNN.predecir(img1)
 
         suma = cartas[index0] + cartas[index1]
         print(f'Cartas: {cartas[index0]} & {cartas[index1]}')
+    elif len(figuras) == 2:
+        figuras.pop()
+        x0, y0, w0, h0 = cv2.boundingRect(figuras[0])
+        img0 = img[y0:y0+h0, x0:x0+w0]
+        index0 = miModeloCNN.predecir(img0)
+        suma = cartas[index0]
+        print(f'Carta: {cartas[index0]}')
     else:
-        print(f"La cantidad de figuras no váida: {len(figuras)}")
+        print(f"La cantidad de figuras no permitida: {len(figuras)}")
 
     return suma
 
@@ -63,7 +47,7 @@ def calcularAreas(figuras):
     return areas
 
 
-def capturarImagen(cam, auto=0):
+def capturarImagen(cam, auto=0, modelo="modeloA"):
     suma = 0
     acumulado = 0
 
@@ -121,12 +105,12 @@ def capturarImagen(cam, auto=0):
         k = cv2.waitKey(5) & 0xFF
 
         if k == 112:
-            suma = sumarCartas(imagen, figuras)
+            suma = sumarCartas(imagen, figuras, modelo)
             acumulado += suma
         if auto > 0:
             autoCont += 1
             if(autoCont >= auto):
-                suma = sumarCartas(imagen, figuras)
+                suma = sumarCartas(imagen, figuras, modelo)
                 acumulado += suma
                 autoCont = 0
 
