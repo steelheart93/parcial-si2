@@ -38,7 +38,7 @@ model.add(Dropout(0.5))
 model.add(Dense(128, activation="relu"))
 
 # Capa de salida
-model.add(Dense(len(categorias), activation="softmax"))
+model.add(Dense(len(categorias), activation="sigmoid"))
 
 # Traducir de keras a tensorflow
 model.compile(optimizer="adam", loss="binary_crossentropy",

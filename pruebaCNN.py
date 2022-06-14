@@ -127,4 +127,4 @@ def capturarImagen(cam, auto=0, modelo="modeloA"):
 
 # Main()
 cam = 1  # 0 Local & 1 DroidCam.
-capturarImagen(cam)
+capturarImagen(cam, 100)
