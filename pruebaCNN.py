@@ -102,7 +102,7 @@ def capturarImagen(cam, auto=0, modelo="modeloA"):
             i = i+1
 
         # Capturar tecla "p"
-        k = cv2.waitKey(5) & 0xFF
+        k = cv2.waitKey(10) & 0xFF
 
         if k == 112:
             suma = sumarCartas(imagen, figuras, modelo)
