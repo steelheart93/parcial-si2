@@ -39,4 +39,14 @@ def cargarDatos(train, categorias, ancho, alto):
 
     imagenesEntrenamiento = np.array(imagenesCargadas)
     valoresEsperados = np.array(valorEsperado)
+
     return imagenesEntrenamiento, valoresEsperados
+
+
+def get_data(categorias, pixeles=128):
+    ancho = alto = pixeles
+
+    trainX, trainy = cargarDatos(True, categorias, ancho, alto)
+    testX, testy = cargarDatos(False, categorias, ancho, alto)
+
+    return trainX, trainy, testX, testy
