@@ -1,4 +1,5 @@
 import DisableWarning
+
 from keras.models import Sequential
 from keras.layers import InputLayer, Conv2D, MaxPool2D, Reshape, Dense, Flatten
 
@@ -37,3 +38,11 @@ def get_model(trainX, trainy, cantSalidas, epocasEntrenamiento=30, pixeles=128, 
     model.fit(x=trainX, y=trainy, epochs=epocasEntrenamiento, batch_size=60)
 
     return model
+
+
+def save_model(model):
+    ruta = "models/modeloA.h5"
+    model.save(ruta)
+
+    # Informe de estructura de la red
+    model.summary()
