@@ -13,19 +13,31 @@ def matriz_confusion(y_test, y_pred):
     print(confusion_matrix(y_test, y_pred))
 
 
-def reporte_clasificacion(categories):
+def reporte_clasificacion(categories, y_test, y_pred):
     tn = list(map(lambda c: f'Carta_{c}', categories))
     print(classification_report(y_test, y_pred, target_names=tn))
 
 
-def obtener_metricas(x_test, y_test, y_pred):
-    [loss, accuracy] = model.evaluate(x=x_test, y=y_test)
+def obtener_metricas(model, testX, testy, y_test, y_pred):
+    [loss, accuracy] = model.evaluate(x=testX, y=testy)
 
     precision = precision_score(y_test, y_pred, average='micro')
     recall = recall_score(y_test, y_pred, average='macro')
     f1 = f1_score(y_test, y_pred, average='weighted')
 
     return accuracy, precision, recall, f1, loss
+
+
+def tiempo_prediccion(model, testX, testy):
+    start_time = time()
+    print("\nmodel.predict()")
+    predy = model.predict(testX)
+    seconds_time = time() - start_time
+
+    y_test = np.argmax(testy, axis=1)
+    y_pred = np.argmax(predy, axis=1)
+
+    return y_test, y_pred, seconds_time
 
 
 # Main()
@@ -35,15 +47,8 @@ trainX, trainy, testX, testy = get_data(categorias)
 epochs = 3
 model = modeloA.get_model(trainX, trainy, len(categorias), epochs)
 
-start_time = time()
-yhat_probs = model.predict(testX)
-print("--- %s seconds ---" % (time() - start_time))
+y_test, y_pred, s_time = tiempo_prediccion(model, testX, testy)
 
-y_pred = np.argmax(yhat_probs, axis=1)
-y_test = np.argmax(testy, axis=1)
-# predict crisp classes for test set
-# yhat_classes = (model.predict(testX) > 0.5).astype("int32")
-
-# reduce to 1d array
-yhat_classes = y_pred
-testy = y_test
+reporte_clasificacion(categorias, y_test, y_pred)
+matriz_confusion(y_test, y_pred)
+print(obtener_metricas(model, testX, testy, y_test, y_pred))
