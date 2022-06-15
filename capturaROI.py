@@ -5,6 +5,8 @@ import cv2
 import numpy as np
 
 
+import utils.transport
+import utils.session
 def recortar(subcarpeta, imagen, figura, num, id):
     img = imagen.copy()
     x, y, w, h = cv2.boundingRect(figura)

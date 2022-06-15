@@ -137,10 +137,12 @@ def capturarImagen(cam, modelo, auto=0):
 
         cv2.imshow("Imagen Procesada", imagen)
 
-        # Capturar tecla ESC
+        # Capturar tecla ESC & SPACE
         k = cv2.waitKey(5) & 0xFF
         if k == 27:
             break
+        elif k == 32:
+            acumulado = 0
 
     video.release()
     cv2.destroyAllWindows()
@@ -148,6 +150,6 @@ def capturarImagen(cam, modelo, auto=0):
 
 # Main()
 cam = 1  # 0 Local & 1 DroidCam.
-capturarImagen(cam, "modeloC", 100)
+capturarImagen(cam, "modeloC")
 
 # pruebaUnitaria(10, 5, "modeloC")
