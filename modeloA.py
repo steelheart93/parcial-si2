@@ -1,64 +1,39 @@
 import DisableWarning
-import tensorflow as tf
-import procesadorImagenes as pImg
-
-import keras
 from keras.models import Sequential
 from keras.layers import InputLayer, Conv2D, MaxPool2D, Reshape, Dense, Flatten
 
 
-# Main()
-ancho = alto = 128
-pixeles = ancho * alto
+def get_model(trainX, trainy, cantSalidas, epocasEntrenamiento=30, pixeles=128, canales=1):
+    # Definición del modelo
+    model = Sequential()
 
-# Imagen RGB -->3
-numeroCanales = 1
-formaImagen = (ancho, alto, numeroCanales)
+    # Capa de entrada
+    formaImagen = (pixeles, pixeles, canales)
 
-# Cargar las imágenes
-categorias = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]
-imagenes, probabilidades = pImg.cargarDatos(True, categorias, ancho, alto)
+    model.add(InputLayer(input_shape=((pixeles*pixeles), )))
+    model.add(Reshape(formaImagen))
 
-# Generar modelo
-model = Sequential()
+    # Capas convolucionales
+    model.add(Conv2D(kernel_size=5, strides=2, filters=16,
+                     padding="same", activation="relu", name="capa_1"))
+    model.add(MaxPool2D(pool_size=2, strides=2))
 
-# Capa entrada
-model.add(InputLayer(input_shape=(pixeles,)))
-model.add(Reshape(formaImagen))
+    model.add(Conv2D(kernel_size=3, strides=1, filters=36,
+                     padding="same", activation="relu", name="capa_2"))
+    model.add(MaxPool2D(pool_size=2, strides=2))
 
-# Capas Ocultas
-# Capas convolucionales
-model.add(Conv2D(kernel_size=5, strides=2, filters=16,
-          padding="same", activation="relu", name="capa_1"))
-model.add(MaxPool2D(pool_size=2, strides=2))
+    # Aplanamiento
+    model.add(Flatten())
+    model.add(Dense(128, activation="relu"))
 
-model.add(Conv2D(kernel_size=3, strides=1, filters=36,
-          padding="same", activation="relu", name="capa_2"))
-model.add(MaxPool2D(pool_size=2, strides=2))
+    # Capa de salida
+    model.add(Dense(cantSalidas, activation="softmax"))
 
-# Aplanamiento
-model.add(Flatten())
-model.add(Dense(128, activation="relu"))
+    # Traducir de keras a tensorflow
+    model.compile(optimizer="adam", loss="categorical_crossentropy",
+                            metrics=["accuracy"])
 
-# Capa de salida
-model.add(Dense(len(categorias), activation="softmax"))
+    # Entrenamiento
+    model.fit(x=trainX, y=trainy, epochs=epocasEntrenamiento, batch_size=60)
 
-# Traducir de keras a tensorflow
-model.compile(optimizer="adam", loss="categorical_crossentropy",
-              metrics=["accuracy"])
-# Entrenamiento
-model.fit(x=imagenes, y=probabilidades, epochs=30, batch_size=60)
-
-# Prueba del modelo
-imagenesPrueba, probabilidadesPrueba = pImg.cargarDatos(
-    False, categorias, ancho, alto)
-
-resultados = model.evaluate(x=imagenesPrueba, y=probabilidadesPrueba)
-print("Accuracy=", resultados[1])
-
-# Guardar modelo
-ruta = "models/modeloA.h5"
-model.save(ruta)
-
-# Informe de estructura de la red
-model.summary()
+    return model
