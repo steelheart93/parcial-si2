@@ -60,17 +60,17 @@ categorias = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]
 trainX, trainy, testX, testy = get_data(categorias)
 
 # modeloA
-epochsA = 5
+epochsA = 15
 modelA = modeloA.get_model(trainX, trainy, len(categorias), epochsA)
 y_testA, y_predA, s_timeA = tiempo_prediccion(modelA, testX, testy)
 
 # modeloB
-epochsB = 5
+epochsB = 30
 modelB = modeloB.get_model(trainX, trainy, len(categorias), epochsB)
 y_testB, y_predB, s_timeB = tiempo_prediccion(modelB, testX, testy)
 
 # modeloC
-epochsC = 5
+epochsC = 45
 modelC = modeloC.get_model(trainX, trainy, len(categorias), epochsC)
 y_testC, y_predC, s_timeC = tiempo_prediccion(modelC, testX, testy)
 
@@ -90,4 +90,9 @@ imprimir_tabla(3, "modeloC", modelC, testX, testy,
 # Reportes
 reporte_clasificacion(categorias, y_testA, y_predA, "modeloA")
 reporte_clasificacion(categorias, y_testB, y_predB, "modeloB")
-reporte_clasificacion(categorias, y_testC, y_predC, "modeloB")
+reporte_clasificacion(categorias, y_testC, y_predC, "modeloC")
+
+# Guardar modelos
+modeloA.save_model(modelA)
+modeloB.save_model(modelB)
+modeloC.save_model(modelC)

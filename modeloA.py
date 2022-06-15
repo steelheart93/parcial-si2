@@ -19,10 +19,6 @@ def get_model(trainX, trainy, cantSalidas, epocasEntrenamiento=30, pixeles=128, 
                      padding="same", activation="relu", name="capa_1"))
     model.add(MaxPool2D(pool_size=2, strides=2))
 
-    model.add(Conv2D(kernel_size=3, strides=1, filters=36,
-                     padding="same", activation="relu", name="capa_2"))
-    model.add(MaxPool2D(pool_size=2, strides=2))
-
     # Aplanamiento
     model.add(Flatten())
     model.add(Dense(128, activation="relu"))
@@ -45,4 +41,5 @@ def save_model(model):
     model.save(ruta)
 
     # Informe de estructura de la red
+    print("\n")
     model.summary()

@@ -45,4 +45,5 @@ def save_model(model):
     model.save(ruta)
 
     # Informe de estructura de la red
+    print("\n")
     model.summary()

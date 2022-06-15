@@ -15,13 +15,17 @@ def get_model(trainX, trainy, cantSalidas, epocasEntrenamiento=30, pixeles=128, 
     model.add(Reshape(formaImagen))
 
     # Capas convolucionales
-    model.add(Conv2D(kernel_size=5, strides=2, filters=16,
+    model.add(Conv2D(kernel_size=7, strides=3, filters=16,
                      padding="same", activation="relu", name="capa_1"))
+    model.add(MaxPool2D(pool_size=3, strides=3))
+
+    model.add(Conv2D(kernel_size=5, strides=2, filters=26,
+                     padding="same", activation="relu", name="capa_2"))
     model.add(MaxPool2D(pool_size=2, strides=2))
 
     model.add(Conv2D(kernel_size=3, strides=1, filters=36,
-                     padding="same", activation="relu", name="capa_2"))
-    model.add(MaxPool2D(pool_size=2, strides=2))
+                     padding="same", activation="relu", name="capa_3"))
+    model.add(MaxPool2D(pool_size=1, strides=1))
 
     # Aplanamiento
     model.add(Flatten())
@@ -45,4 +49,5 @@ def save_model(model):
     model.save(ruta)
 
     # Informe de estructura de la red
+    print("\n")
     model.summary()
