@@ -9,7 +9,8 @@ import numpy as np
 from sklearn.metrics import precision_score, recall_score, f1_score, confusion_matrix, classification_report
 
 
-def matriz_confusion(y_test, y_pred):
+def matriz_confusion(y_test, y_pred, label):
+    print(f"\nconfusion_matrix({label})")
     print(confusion_matrix(y_test, y_pred))
 
 
@@ -40,15 +41,42 @@ def tiempo_prediccion(model, testX, testy):
     return y_test, y_pred, seconds_time
 
 
+def imprimir_tabla(n_model, label, model, testX, testy, y_test, y_pred, epochs, s_time, first):
+    accuracy, precision, recall, f1, loss = obtener_metricas(
+        model, testX, testy, y_test, y_pred)
+
+    if(first):
+        print(f"\n#\tNombre modelo\t\tAccuracy\tPrecision\tRecall\t\tF1 Score\tLoss\t\tÉpocas de entrenamiento\t\tTiempo de respuesta")
+
+    print(f"{n_model}\t{label}\t\t\t{round(accuracy, 4)}\t\t{round(precision, 4)}\t\t{round(recall, 4)}\t\t{round(f1, 4)}\t\t{round(loss, 4)}\t\t{epochs}\t\t\t\t{round(s_time, 4)}")
+
+
 # Main()
 categorias = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]
 trainX, trainy, testX, testy = get_data(categorias)
 
-epochs = 3
-model = modeloA.get_model(trainX, trainy, len(categorias), epochs)
+# modeloA
+epochsA = 1
+modelA = modeloA.get_model(trainX, trainy, len(categorias), epochsA)
+y_testA, y_predA, s_timeA = tiempo_prediccion(modelA, testX, testy)
 
-y_test, y_pred, s_time = tiempo_prediccion(model, testX, testy)
+# modeloB
+epochsB = 30
+# modelB = modeloB.get_model(trainX, trainy, len(categorias), epochsB)
+# y_testB, y_predB, s_timeB = tiempo_prediccion(modelB, testX, testy)
 
-reporte_clasificacion(categorias, y_test, y_pred)
-matriz_confusion(y_test, y_pred)
-print(obtener_metricas(model, testX, testy, y_test, y_pred))
+# modeloC
+epochsC = 45
+# modelC = modeloC.get_model(trainX, trainy, len(categorias), epochsC)
+# y_testC, y_predC, s_timeC = tiempo_prediccion(modelC, testX, testy)
+
+# Matrices
+# matriz_confusion(y_testA, y_predA, "modeloA")
+# matriz_confusion(y_testB, y_predB, "modeloB")
+# matriz_confusion(y_testC, y_predC, "modeloC")
+
+# Tablas
+imprimir_tabla(1, "modeloA", modelA, testX, testy,
+               y_testA, y_predA, epochsA, s_timeA, True)
+
+#reporte_clasificacion(categorias, y_test, y_pred)
