@@ -14,13 +14,14 @@ def matriz_confusion(y_test, y_pred, label):
     print(confusion_matrix(y_test, y_pred))
 
 
-def reporte_clasificacion(categories, y_test, y_pred):
+def reporte_clasificacion(categories, y_test, y_pred, label):
+    print(f"\nreporte_clasificacion({label})")
     tn = list(map(lambda c: f'Carta_{c}', categories))
     print(classification_report(y_test, y_pred, target_names=tn))
 
 
 def obtener_metricas(model, testX, testy, y_test, y_pred):
-    [loss, accuracy] = model.evaluate(x=testX, y=testy)
+    [loss, accuracy] = model.evaluate(x=testX, y=testy, verbose=0)
 
     precision = precision_score(y_test, y_pred, average='micro')
     recall = recall_score(y_test, y_pred, average='macro')
@@ -31,8 +32,11 @@ def obtener_metricas(model, testX, testy, y_test, y_pred):
 
 def tiempo_prediccion(model, testX, testy):
     start_time = time()
+
     print("\nmodel.predict()")
     predy = model.predict(testX)
+    print("\n")
+
     seconds_time = time() - start_time
 
     y_test = np.argmax(testy, axis=1)
@@ -41,7 +45,7 @@ def tiempo_prediccion(model, testX, testy):
     return y_test, y_pred, seconds_time
 
 
-def imprimir_tabla(n_model, label, model, testX, testy, y_test, y_pred, epochs, s_time, first):
+def imprimir_tabla(n_model, label, model, testX, testy, y_test, y_pred, epochs, s_time, first=False):
     accuracy, precision, recall, f1, loss = obtener_metricas(
         model, testX, testy, y_test, y_pred)
 
@@ -56,27 +60,34 @@ categorias = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]
 trainX, trainy, testX, testy = get_data(categorias)
 
 # modeloA
-epochsA = 1
+epochsA = 5
 modelA = modeloA.get_model(trainX, trainy, len(categorias), epochsA)
 y_testA, y_predA, s_timeA = tiempo_prediccion(modelA, testX, testy)
 
 # modeloB
-epochsB = 30
-# modelB = modeloB.get_model(trainX, trainy, len(categorias), epochsB)
-# y_testB, y_predB, s_timeB = tiempo_prediccion(modelB, testX, testy)
+epochsB = 5
+modelB = modeloB.get_model(trainX, trainy, len(categorias), epochsB)
+y_testB, y_predB, s_timeB = tiempo_prediccion(modelB, testX, testy)
 
 # modeloC
-epochsC = 45
-# modelC = modeloC.get_model(trainX, trainy, len(categorias), epochsC)
-# y_testC, y_predC, s_timeC = tiempo_prediccion(modelC, testX, testy)
+epochsC = 5
+modelC = modeloC.get_model(trainX, trainy, len(categorias), epochsC)
+y_testC, y_predC, s_timeC = tiempo_prediccion(modelC, testX, testy)
 
 # Matrices
-# matriz_confusion(y_testA, y_predA, "modeloA")
-# matriz_confusion(y_testB, y_predB, "modeloB")
-# matriz_confusion(y_testC, y_predC, "modeloC")
+matriz_confusion(y_testA, y_predA, "modeloA")
+matriz_confusion(y_testB, y_predB, "modeloB")
+matriz_confusion(y_testC, y_predC, "modeloC")
 
-# Tablas
+# Tabla de modelos
 imprimir_tabla(1, "modeloA", modelA, testX, testy,
                y_testA, y_predA, epochsA, s_timeA, True)
+imprimir_tabla(2, "modeloB", modelB, testX, testy,
+               y_testB, y_predB, epochsB, s_timeB)
+imprimir_tabla(3, "modeloC", modelC, testX, testy,
+               y_testC, y_predC, epochsC, s_timeC)
 
-#reporte_clasificacion(categorias, y_test, y_pred)
+# Reportes
+reporte_clasificacion(categorias, y_testA, y_predA, "modeloA")
+reporte_clasificacion(categorias, y_testB, y_predB, "modeloB")
+reporte_clasificacion(categorias, y_testC, y_predC, "modeloB")
