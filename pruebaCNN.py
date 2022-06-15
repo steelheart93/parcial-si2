@@ -1,6 +1,27 @@
-from Prediction import Prediccion
 import cv2
 import numpy as np
+
+from Prediction import Prediccion
+
+
+def pruebaUnitaria(categoria, id, modelo="modeloA"):
+    categorias = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]
+    categorias = list(map(lambda c: f'Carta {c}', categorias))
+
+    ancho = alto = 128
+    miModeloCNN = Prediccion(f"models/{modelo}.h5", ancho, alto)
+
+    imagen = cv2.imread(f"dataset/test/{categoria}/{categoria}_{id}.jpg")
+    resultado = miModeloCNN.predecir(imagen)
+
+    print("La imagen cargada es:", categorias[resultado])
+
+    while True:
+        cv2.imshow("Imagen de Prueba", imagen)
+        k = cv2.waitKey(30) & 0xff
+        if k == 27:
+            break
+    cv2.destroyAllWindows()
 
 
 def sumarCartas(imagen, figuras, modelo):
@@ -128,3 +149,5 @@ def capturarImagen(cam, auto=0, modelo="modeloA"):
 # Main()
 cam = 1  # 0 Local & 1 DroidCam.
 capturarImagen(cam, 100)
+
+# pruebaUnitaria(10, 5)
